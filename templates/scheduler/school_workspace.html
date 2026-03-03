@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb bg-transparent p-0 small">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Departmental Hub</a></li>
+        <li class="breadcrumb-item active">{{ school_name }} Workspace</li>
+      </ol>
+    </nav>
+
+    <div class="card shadow-sm mb-4 border-left border-primary">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="text-primary fw-bold mb-1"><i class="bi bi-person-workspace"></i> {{ school_name }} Department</h2>
+                <p class="text-muted mb-0">HOD Workspace | Jan - March 2026</p>
+            </div>
+            <div class="btn-group gap-2">
+                <a href="{% url 'school_bulk_send' school_name %}" class="btn btn-warning shadow-sm">
+                    📢 Notify {{ school_name }} Staff
+                </a>
+                <a href="{% url 'add_entry' %}?dept={{ school_name }}" class="btn btn-primary shadow-sm">
+                    <i class="bi bi-plus-lg"></i> Add New Slot
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <form method="get" class="row g-3 mb-4 bg-white p-3 rounded shadow-sm border mx-0">
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control" placeholder="Search Lecturer or Unit..." value="{{ request.GET.q }}">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select name="day" class="form-select">
+                <option value="">All Days</option>
+                <option value="MON" {% if request.GET.day == 'MON' %}selected{% endif %}>Monday</option>
+                <option value="TUE" {% if request.GET.day == 'TUE' %}selected{% endif %}>Tuesday</option>
+                <option value="WED" {% if request.GET.day == 'WED' %}selected{% endif %}>Wednesday</option>
+                <option value="THU" {% if request.GET.day == 'THU' %}selected{% endif %}>Thursday</option>
+                <option value="FRI" {% if request.GET.day == 'FRI' %}selected{% endif %}>Friday</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+        </div>
+        <div class="col-md-2 d-grid">
+            <a href="{% url 'export_pdf' %}?q={{ request.GET.q|default:school_name }}&day={{ request.GET.day }}" class="btn btn-outline-danger shadow-sm">
+                <i class="bi bi-file-pdf"></i> Download PDF
+            </a>
+        </div>
+    </form>
+
+    {% if schedules %}
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover border">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Time</th>
+                        <th>Group</th>
+                        <th>Unit</th>
+                        <th>Lecturer</th>
+                        <th>Venue</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in schedules %}
+                    <tr>
+                        <td class="fw-bold">{{ entry.start_time|time:"H:i" }} - {{ entry.end_time|time:"H:i" }}</td>
+                        <td><span class="badge bg-secondary">{{ entry.class_group }}</span></td>
+                        <td>
+                            <strong>{{ entry.unit.name }}</strong>
+                            <br><small class="text-muted">{{ entry.unit.code }}</small>
+                        </td>
+                        <td>{{ entry.lecturer.username }}</td>
+                        <td>
+                            <span class="badge bg-info text-dark">{{ entry.room.name }}</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <a href="{% url 'edit_entry' entry.pk %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <a href="{% url 'delete_entry' entry.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center py-5 shadow-sm">
+            <i class="bi bi-info-circle fs-1 d-block mb-3 text-primary"></i>
+            <h5 class="fw-bold">No classes found.</h5>
+            <p class="text-muted">No entries currently match your filters for the <strong>{{ school_name }}</strong> department.</p>
+            {% if request.GET.q or request.GET.day %}
+                <a href="{% url 'school_detail' school_name %}" class="btn btn-sm btn-link">Clear all filters</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<footer class="footer mt-5 py-3 bg-light border-top">
+    <div class="container text-center">
+        <span class="text-muted small">© 2026 MIT Smart Timetable System | {{ school_name }} Admin Dashboard</span>
+    </div>
+</footer>
+{% endblock %}

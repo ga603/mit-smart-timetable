@@ -1,0 +1,3 @@
+def add_timetable_entry(request):
+    # ... logic here ...
+    return render(request, 'scheduler/add_entry.html', {'form': form})

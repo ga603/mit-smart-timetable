@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-0">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirm Deletion</h5>
+            </div>
+            <div class="card-body text-center">
+                <p class="lead">Are you sure you want to delete the following entry?</p>
+                <div class="alert alert-light border">
+                    <strong>{{ entry.unit.name }}</strong><br>
+                    {{ entry.get_day_display }} | {{ entry.start_time }} - {{ entry.end_time }}<br>
+                    Group: {{ entry.class_group }}
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger px-4">Yes, Delete</button>
+                    <a href="{% url 'landing_page' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

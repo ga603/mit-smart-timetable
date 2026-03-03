@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container text-center mt-5">
+    <div class="jumbotron bg-white shadow-sm border rounded py-5 px-4 mb-5">
+        <h1 class="display-4 text-primary fw-bold">MIT Smart Timetable</h1>
+        <p class="lead text-muted">Official Scheduling Portal | Jan - March 2026</p>
+        <hr class="my-4 mx-auto" style="width: 200px; height: 3px; background-color: #0d6efd;">
+        
+        <div class="row mt-5 justify-content-center">
+            
+            <div class="col-md-5 mb-4">
+                <div class="card h-100 border-primary shadow-sm py-4">
+                    <div class="card-body d-flex flex-column align-items-center">
+                        <div class="bg-light rounded-circle p-3 mb-3">
+                            <i class="bi bi-mortarboard text-primary fs-1"></i>
+                        </div>
+                        <h3 class="card-title fw-bold">Student Portal</h3>
+                        <p class="card-text text-muted px-3">
+                            Search for your class group (e.g., AEE, DEE 1) to view and download your specific schedule.
+                        </p>
+                        <div class="mt-auto w-100 px-4">
+                            <a href="{% url 'student_portal' %}" class="btn btn-primary btn-lg w-100 py-3 fw-bold">
+                                <i class="bi bi-search me-2"></i> Find My Class
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5 mb-4">
+                <div class="card h-100 border-dark shadow-sm py-4">
+                    <div class="card-body d-flex flex-column align-items-center">
+                        <div class="bg-light rounded-circle p-3 mb-3">
+                            <i class="bi bi-person-workspace text-dark fs-1"></i>
+                        </div>
+                        <h3 class="card-title fw-bold">Staff Portal</h3>
+                        <p class="card-text text-muted px-3">
+                            Management area for HODs and lecturers to update timetable slots and notify tutors via email.
+                        </p>
+                        <div class="mt-auto w-100 px-4">
+                            <a href="{% url 'dashboard' %}" class="btn btn-dark btn-lg w-100 py-3 fw-bold shadow-sm">
+                                <i class="bi bi-speedometer2 me-2"></i> Go to Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div> 
+    </div>
+</div>
+
+<footer class="footer mt-auto py-3 bg-white border-top fixed-bottom">
+    <div class="container text-center">
+        <span class="text-muted small">© 2026 MIT Smart Timetable System | Christ In Me The Hope of Glory</span>
+    </div>
+</footer>
+{% endblock %}

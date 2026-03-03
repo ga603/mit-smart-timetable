@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        /* PDF Engine Configuration */
+        @page {
+            size: legal landscape;
+            margin: 0.5cm; /* Tight margins to maximize space */
+        }
+        
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            color: #333;
+            line-height: 1.1;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Unified Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0;
+        }
+        
+        /* Header Integration */
+        .header-cell {
+            text-align: center;
+            border: none !important;
+            padding-bottom: 15px;
+            background-color: white;
+        }
+        .header-cell h1 { color: #0044cc; font-size: 22pt; margin: 0; }
+        .header-cell h2 { font-size: 16pt; margin: 5px 0; color: #444; }
+        .header-cell p { font-size: 9pt; margin: 0; color: #666; }
+
+        /* Table Data Styling */
+        th {
+            background-color: #0044cc;
+            color: white;
+            border: 1px solid #000;
+            padding: 6px;
+            font-size: 10pt;
+        }
+        td {
+            border: 1px solid #000;
+            padding: 5px;
+            text-align: center;
+            font-size: 9.5pt;
+        }
+        
+        .day-header {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            text-align: left;
+            padding-left: 10px;
+            font-size: 10pt;
+        }
+        
+        .unit-name { font-weight: bold; text-align: left; padding-left: 8px; }
+        .venue-cell { background-color: #e3f2fd; font-weight: bold; }
+
+        /* Footer & Signature */
+        .signature-section { margin-top: 25px; width: 100%; }
+        .sig-line { border-top: 1.5px solid #000; width: 250px; text-align: center; padding-top: 5px; }
+        .stamp-circle {
+            width: 70px; height: 70px; border: 2px dashed #bbb; border-radius: 50%;
+            text-align: center; padding-top: 15px; font-size: 8pt; color: #bbb;
+        }
+    </style>
+</head>
+<body>
+    <table>
+        <thead>
+            <tr>
+                <th colspan="5" class="header-cell">
+                    <h1>MACHAKOS INSTITUTE OF TECHNOLOGY</h1>
+                    <h2>Department of {{ school_name|default:"Engineering" }}</h2>
+                    <p>Official Academic Timetable: January - March 2026</p>
+                    <div style="border-bottom: 2px solid #0044cc; margin-top: 10px;"></div>
+                </th>
+            </tr>
+            <tr>
+                <th style="width: 15%;">Time</th>
+                <th style="width: 10%;">Group</th>
+                <th style="width: 45%;">Unit</th>
+                <th style="width: 15%;">Lecturer</th>
+                <th style="width: 15%;">Venue</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% regroup schedules by get_day_display as day_list %}
+            {% for day in day_list %}
+                <tr>
+                    <td colspan="5" class="day-header">{{ day.grouper }}</td>
+                </tr>
+                {% for entry in day.list %}
+                <tr>
+                    <td style="font-weight: bold;">{{ entry.start_time|time:"H:i" }} - {{ entry.end_time|time:"H:i" }}</td>
+                    <td>{{ entry.class_group }}</td>
+                    <td class="unit-name">
+                        {{ entry.unit.name }}<br>
+                        <small style="font-weight: normal; color: #666;">Code: {{ entry.unit.code }}</small>
+                    </td>
+                    <td>{{ entry.lecturer.username }}</td>
+                    <td class="venue-cell">{{ entry.room.name }}</td>
+                </tr>
+                {% endfor %}
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="signature-section">
+        <table style="border: none;">
+            <tr>
+                <td style="border: none; text-align: left; width: 40%;">
+                    <div class="sig-line"><strong>Approved By: HOD</strong></div>
+                    <div class="stamp-circle" style="margin-top: 10px;">STAMP</div>
+                </td>
+                <td style="border: none; text-align: center; width: 20%;">
+                    {% if qr_code %}
+                    <img src="data:image/png;base64,{{ qr_code }}" width="65">
+                    <div style="font-size: 7pt;">Scan to Verify</div>
+                    {% endif %}
+                </td>
+                <td style="border: none; text-align: right; width: 40%;">
+                    <div class="sig-line" style="float: right;"><strong>Date of Approval</strong></div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

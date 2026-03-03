@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body bg-light rounded">
+            <h2 class="text-center text-primary mb-4">MIT Student Timetable Portal</h2>
+            <form method="GET" class="row g-2 justify-content-center">
+                <div class="col-md-6">
+                    <input type="text" name="group_name" class="form-control form-control-lg" 
+                           placeholder="Search Group (e.g. AEE, DEE 1, CEE 1)..." value="{{ query }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-lg w-100">Apply Filters</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if schedules %}
+        <div class="d-flex justify-content-between align-items-center mb-3 bg-white p-3 rounded shadow-sm border-left border-primary">
+            <h4 class="mb-0">Showing Schedule for: <strong>{{ query|upper }}</strong></h4>
+            <a href="{% url 'export_student_pdf' query %}" class="btn btn-danger">
+                <i class="bi bi-file-pdf"></i> Download {{ query|upper }} PDF
+            </a>
+        </div>
+
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover border mb-0">
+                <thead style="background-color: #0044cc; color: white;">
+                    <tr>
+                        <th style="width: 15%;">Day</th>
+                        <th style="width: 20%;">Time</th>
+                        <th style="width: 40%;">Unit Name</th>
+                        <th style="width: 25%;">Venue</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white">
+                    {% for entry in schedules %}
+                    <tr>
+                        <td class="fw-bold text-secondary">{{ entry.get_day_display }}</td>
+                        <td>{{ entry.start_time|time:"H:i" }} - {{ entry.end_time|time:"H:i" }}</td>
+                        <td>
+                            <div class="fw-bold">{{ entry.unit.name }}</div>
+                            <small class="text-muted">{{ entry.unit.code|default:"" }}</small>
+                        </td>
+                        <td>
+                            <span class="badge {% if 'MIT' in entry.room.name %}bg-info text-dark{% else %}bg-light text-dark border{% endif %} px-3 py-2">
+                                {{ entry.room.name }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% elif query %}
+        <div class="alert alert-warning text-center shadow-sm">
+            <i class="bi bi-exclamation-triangle"></i> No schedule found for group "<strong>{{ query }}</strong>". Please check the spelling.
+        </div>
+    {% endif %}
+</div>
+
+<footer class="footer mt-5 py-3 bg-light border-top">
+    <div class="container text-center">
+        <span class="text-muted">© 2026 MIT Smart Timetable System | Department of Electrical & Electronics Engineering</span>
+    </div>
+</footer>
+{% endblock %}

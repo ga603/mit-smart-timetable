@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* Professional Hub Styling */
+    .school-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        border-left: 5px solid #0044cc;
+        border-radius: 8px;
+    }
+    .school-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.12) !important;
+    }
+    .dept-icon {
+        font-size: 2.5rem;
+        margin-bottom: 12px;
+    }
+    
+    @media print {
+        .navbar, .btn, .school-hub-section {
+            display: none !important;
+        }
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="text-primary fw-bold mb-0">
+            <i class="bi bi-grid-3x3-gap-fill"></i> MIT Departmental Hub
+        </h3>
+        <div class="text-muted small">Academic Period: Jan - March 2026</div>
+    </div>
+
+    <div class="school-hub-section">
+        <div class="row g-4">
+            
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm school-card" style="border-left-color: #0044cc;">
+                    <div class="card-body text-center d-flex flex-column">
+                        <i class="bi bi-gear-fill dept-icon text-primary"></i>
+                        <h6 class="fw-bold">School of Engineering</h6>
+                        <a href="{% url 'school_detail' 'Engineering' %}" class="btn btn-sm btn-primary mt-auto">Enter Workspace</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm school-card" style="border-left-color: #198754;">
+                    <div class="card-body text-center d-flex flex-column">
+                        <i class="bi bi-laptop dept-icon text-success"></i>
+                        <h6 class="fw-bold">Computing & IT</h6>
+                        <a href="{% url 'school_detail' 'Computing' %}" class="btn btn-sm btn-success mt-auto">Enter Workspace</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm school-card" style="border-left-color: #ffc107;">
+                    <div class="card-body text-center d-flex flex-column">
+                        <i class="bi bi-briefcase-fill dept-icon text-warning"></i>
+                        <h6 class="fw-bold">Business Education</h6>
+                        <a href="{% url 'school_detail' 'Business' %}" class="btn btn-sm btn-warning mt-auto text-dark">Enter Workspace</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm school-card" style="border-left-color: #6f42c1;">
+                    <div class="card-body text-center d-flex flex-column">
+                        <i class="bi bi-people-fill dept-icon" style="color: #6f42c1;"></i>
+                        <h6 class="fw-bold">Social Work & Health Dev</h6>
+                        <a href="{% url 'school_detail' 'Social' %}" class="btn btn-sm mt-auto text-white" style="background-color: #6f42c1;">Enter Workspace</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm school-card" style="border-left-color: #fd7e14;">
+                    <div class="card-body text-center d-flex flex-column">
+                        <i class="bi bi-cup-hot-fill dept-icon" style="color: #fd7e14;"></i>
+                        <h6 class="fw-bold">Hospitality & Tourism</h6>
+                        <a href="{% url 'school_detail' 'Hospitality' %}" class="btn btn-sm mt-auto text-white" style="background-color: #fd7e14;">Enter Workspace</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm school-card" style="border-left-color: #dc3545;">
+                    <div class="card-body text-center d-flex flex-column">
+                        <i class="bi bi-capsule-pill dept-icon text-danger"></i>
+                        <h6 class="fw-bold">Applied & Health Sciences</h6>
+                        <a href="{% url 'school_detail' 'Health' %}" class="btn btn-sm btn-danger mt-auto">Enter Workspace</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm school-card" style="border-left-color: #20c997;">
+                    <div class="card-body text-center d-flex flex-column">
+                        <i class="bi bi-calculator-fill dept-icon" style="color: #20c997;"></i>
+                        <h6 class="fw-bold">Accounts & Finance</h6>
+                        <a href="{% url 'school_detail' 'Accounts' %}" class="btn btn-sm mt-auto text-white" style="background-color: #20c997;">Enter Workspace</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm school-card" style="border-left-color: #0dcaf0;">
+                    <div class="card-body text-center d-flex flex-column">
+                        <i class="bi bi-info-circle-fill dept-icon text-info"></i>
+                        <h6 class="fw-bold">Information Science</h6>
+                        <a href="{% url 'school_detail' 'Information' %}" class="btn btn-sm btn-info mt-auto text-white">Enter Workspace</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm school-card" style="border-left-color: #e83e8c;">
+                    <div class="card-body text-center d-flex flex-column">
+                        <i class="bi bi-heart-pulse-fill dept-icon" style="color: #e83e8c;"></i>
+                        <h6 class="fw-bold">Counselling & Psychology</h6>
+                        <a href="{% url 'school_detail' 'Counselling' %}" class="btn btn-sm mt-auto text-white" style="background-color: #e83e8c;">Enter Workspace</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm school-card" style="border-left-color: #6610f2;">
+                    <div class="card-body text-center d-flex flex-column">
+                        <i class="bi bi-building-fill dept-icon" style="color: #6610f2;"></i>
+                        <h6 class="fw-bold">Architecture & Building</h6>
+                        <a href="{% url 'school_detail' 'Architecture' %}" class="btn btn-sm mt-auto text-white" style="background-color: #6610f2;">Enter Workspace</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm school-card" style="border-left-color: #f06292;">
+                    <div class="card-body text-center d-flex flex-column">
+                        <i class="bi bi-scissors dept-icon" style="color: #f06292;"></i>
+                        <h6 class="fw-bold">Hairdressing & Beauty</h6>
+                        <a href="{% url 'school_detail' 'Beauty' %}" class="btn btn-sm mt-auto text-white" style="background-color: #f06292;">Enter Workspace</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm school-card" style="border-left-color: #795548;">
+                    <div class="card-body text-center d-flex flex-column">
+                        <i class="bi bi-palette-fill dept-icon" style="color: #795548;"></i>
+                        <h6 class="fw-bold">Fashion & Design</h6>
+                        <a href="{% url 'school_detail' 'Fashion' %}" class="btn btn-sm mt-auto text-white" style="background-color: #795548;">Enter Workspace</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm school-card" style="border-left-color: #343a40;">
+                    <div class="card-body text-center d-flex flex-column">
+                        <i class="bi bi-camera-reels-fill dept-icon text-dark"></i>
+                        <h6 class="fw-bold">Media & Journalism</h6>
+                        <a href="{% url 'school_detail' 'Media' %}" class="btn btn-sm btn-dark mt-auto">Enter Workspace</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

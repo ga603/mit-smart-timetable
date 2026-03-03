@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-7">
+        <div class="card shadow-lg border-0">
+            <div class="card-header {% if edit_mode %}bg-warning text-dark{% else %}bg-primary text-white{% endif %} py-3">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi {% if edit_mode %}bi-pencil-square{% else %}bi-plus-circle-fill{% endif %} me-2"></i>
+                    {% if edit_mode %}Update Timetable Entry{% else %}Add New {{ school_context|default:"" }} Timetable Slot{% endif %}
+                </h5>
+            </div>
+            
+            <div class="card-body p-4">
+                {% if not edit_mode and school_context %}
+                    <div class="alert alert-light border small mb-4">
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+                        You are adding a new entry to the <strong>{{ school_context }}</strong> department.
+                    </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {{ form|crispy }}
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn {% if edit_mode %}btn-warning fw-bold{% else %}btn-success fw-bold{% endif %} btn-lg">
+                            {% if edit_mode %}Save Changes{% else %}Create Entry{% endif %}
+                        </button>
+                        
+                        <a href="{% if school_context %}{% url 'school_detail' school_context %}{% else %}{% url 'dashboard' %}{% endif %}" 
+                           class="btn btn-outline-secondary">
+                           Cancel and Return
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="text-center mt-3">
+            <small class="text-muted">
+                <i class="bi bi-shield-check"></i> Conflict detection is active for rooms and lecturers.
+            </small>
+        </div>
+    </div>
+</div>
+
+<style>
+    input[type="time"]::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+    }
+</style>
+{% endblock %}

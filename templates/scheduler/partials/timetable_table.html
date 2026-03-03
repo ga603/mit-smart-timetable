@@ -1,0 +1,54 @@
+{% regroup schedules by get_day_display as schedules_by_day %}
+
+{% for day in schedules_by_day %}
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-calendar-event me-2"></i>{{ day.grouper }}</h5>
+            <span class="badge bg-primary">{{ day.list|length }} Slots</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover border mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 15%;">Time</th>
+                            <th style="width: 10%;">Group</th>
+                            <th>Unit</th>
+                            <th>Lecturer</th>
+                            <th>Venue</th>
+                            <th class="text-center">Actions</th> </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in day.list %}
+                        <tr>
+                            <td class="fw-bold">{{ entry.start_time|time:"H:i" }} - {{ entry.end_time|time:"H:i" }}</td>
+                            <td><span class="badge bg-secondary">{{ entry.class_group }}</span></td>
+                            <td>
+                                <strong>{{ entry.unit.name }}</strong><br>
+                                <small class="text-muted">Code: {{ entry.unit.code }}</small>
+                            </td>
+                            <td>{{ entry.lecturer.username }}</td>
+                            <td><span class="badge bg-info text-dark">{{ entry.room.name }}</span></td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <a href="{% url 'edit_entry' entry.pk %}?dept={{ school_name }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a href="{% url 'delete_entry' entry.pk %}?dept={{ school_name }}" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <div class="alert alert-info text-center py-5 shadow-sm">
+        <i class="bi bi-info-circle fs-2 d-block mb-3"></i>
+        No classes scheduled for the <strong>{{ school_name }}</strong> department yet.
+    </div>
+{% endfor %}
