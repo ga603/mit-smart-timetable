@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            color: #333;
+            line-height: 1.4;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #0056b3;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+        }
+        .header h1 {
+            color: #0056b3;
+            margin: 0;
+            font-size: 22pt;
+            text-transform: uppercase;
+        }
+        .header h2 {
+            margin: 5px 0;
+            font-size: 14pt;
+            color: #555;
+        }
+        .header p {
+            font-weight: bold;
+            color: #d32f2f;
+            margin: 2px;
+        }
+        .meta-info {
+            text-align: right;
+            font-size: 9pt;
+            margin-bottom: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th {
+            background-color: #0056b3;
+            color: white;
+            padding: 8px;
+            text-align: left;
+            font-size: 10pt;
+            border: 1px solid #004494;
+        }
+        td {
+            border: 1px solid #ddd;
+            padding: 6px;
+            font-size: 9pt;
+            vertical-align: top;
+        }
+        .day-header {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            text-align: center;
+            font-size: 11pt;
+            color: #000;
+        }
+        .dept-tag {
+            font-size: 8pt;
+            color: #666;
+            display: block;
+            margin-bottom: 2px;
+            font-style: italic;
+        }
+        .footer-section {
+            margin-top: 40px;
+            width: 100%;
+        }
+        .sig-box {
+            width: 250px;
+            border-top: 1px solid #000;
+            text-align: center;
+            padding-top: 5px;
+            float: left;
+            font-size: 10pt;
+        }
+        .stamp-box {
+            width: 140px;
+            height: 70px;
+            border: 1px dashed #bbb;
+            float: right;
+            text-align: center;
+            color: #bbb;
+            padding-top: 25px;
+            font-size: 8pt;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Machakos Institute of Technology</h1>
+        <h2>Master Invigilation List</h2>
+        <p>Exam Session: {{ exams.0.get_semester_display }} {{ exams.0.year|default:"2026" }}</p>
+    </div>
+
+    <div class="meta-info">
+        <strong>Coverage:</strong> {{ department_name|default:"All Departments" }}<br>
+        <strong>Report Generated:</strong> {{ current_date|date:"d M Y" }} @ {{ current_date|time:"H:i" }}
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th width="15%">Time Slot</th>
+                <th width="20%">Dept / Group</th>
+                <th width="30%">Unit Name & Code</th>
+                <th width="20%">Invigilator</th>
+                <th width="15%">Venue</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% regroup exams by get_day_display as day_list %}
+            {% for day in day_list %}
+                <tr>
+                   <td colspan="5" class="day-header">
+    {{ day.grouper }} 
+    {% if day.list.0.exam_date %}
+        - {{ day.list.0.exam_date|date:"d/m/Y" }}
+    {% endif %}
+</td>
+                </tr>
+                {% for exam in day.list %}
+                <tr>
+                    <td><strong>{{ exam.start_time|time:"H:i" }} - {{ exam.end_time|time:"H:i" }}</strong></td>
+                    <td>
+                        <span class="dept-tag">{{ exam.school_name|upper }}</span>
+                        <strong>{{ exam.class_group }}</strong>
+                    </td>
+                    <td>
+                        <strong>{{ exam.unit.name }}</strong><br>
+                        <small>{{ exam.unit.code }}</small>
+                    </td>
+                    <td>
+                        {% if exam.invigilator %}
+                            {{ exam.invigilator.user.get_full_name|default:exam.invigilator.user.username }}
+                        {% else %}
+                            <span style="color: red; font-weight: bold;">[ UNASSIGNED ]</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ exam.room.name }}</strong></td>
+                </tr>
+                {% endfor %}
+            {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 30px;">
+                        No exams found for the selected criteria.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer-section">
+        <div class="sig-box">
+            Registrar / Chief Invigilator Signature
+        </div>
+        <div class="stamp-box">
+            OFFICIAL<br>INSTITUTIONAL STAMP
+        </div>
+    </div>
+
+</body>
+</html>

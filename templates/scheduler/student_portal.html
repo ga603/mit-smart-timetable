@@ -1,68 +1,146 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+
 {% block content %}
 <div class="container mt-4">
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-body bg-light rounded">
-            <h2 class="text-center text-primary mb-4">MIT Student Timetable Portal</h2>
-            <form method="GET" class="row g-2 justify-content-center">
-                <div class="col-md-6">
-                    <input type="text" name="group_name" class="form-control form-control-lg" 
-                           placeholder="Search Group (e.g. AEE, DEE 1, CEE 1)..." value="{{ query }}">
-                </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary btn-lg w-100">Apply Filters</button>
-                </div>
-            </form>
-        </div>
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-primary"><i class="bi bi-mortarboard-fill me-2"></i>MIT Student Portal</h2>
+        <p class="text-muted">Enter your Class Group (e.g., DEE 3, CIT 1) to view your schedules.</p>
+        
+        <form method="get" class="row justify-content-center g-2 mt-3">
+            <div class="col-md-5">
+                <input type="text" name="group_name" class="form-control form-control-lg shadow-sm" 
+                       placeholder="e.g. DEE 3" value="{{ query }}" required>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm">
+                    <i class="bi bi-search"></i> Search
+                </button>
+            </div>
+        </form>
     </div>
 
-    {% if schedules %}
-        <div class="d-flex justify-content-between align-items-center mb-3 bg-white p-3 rounded shadow-sm border-left border-primary">
-            <h4 class="mb-0">Showing Schedule for: <strong>{{ query|upper }}</strong></h4>
-            <a href="{% url 'export_student_pdf' query %}" class="btn btn-danger">
-                <i class="bi bi-file-pdf"></i> Download {{ query|upper }} PDF
-            </a>
-        </div>
+    {% if query %}
+        <hr class="my-4">
+        
+        <ul class="nav nav-pills mb-4 justify-content-center shadow-sm p-2 bg-white rounded-pill" id="pills-tab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active rounded-pill px-4" id="lessons-tab" data-bs-toggle="pill" data-bs-target="#lessons" type="button" role="tab">
+                    <i class="bi bi-journal-text me-2"></i>Weekly Lessons
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill px-4 position-relative" id="exams-tab" data-bs-toggle="pill" data-bs-target="#exams" type="button" role="tab">
+                    <i class="bi bi-shield-exclamation me-2"></i>Exam Schedule
+                    {% if exams %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger shadow">
+                            {{ exams|length }}
+                        </span>
+                    {% endif %}
+                </button>
+            </li>
+        </ul>
 
-        <div class="table-responsive shadow-sm rounded">
-            <table class="table table-hover border mb-0">
-                <thead style="background-color: #0044cc; color: white;">
-                    <tr>
-                        <th style="width: 15%;">Day</th>
-                        <th style="width: 20%;">Time</th>
-                        <th style="width: 40%;">Unit Name</th>
-                        <th style="width: 25%;">Venue</th>
-                    </tr>
-                </thead>
-                <tbody class="bg-white">
-                    {% for entry in schedules %}
-                    <tr>
-                        <td class="fw-bold text-secondary">{{ entry.get_day_display }}</td>
-                        <td>{{ entry.start_time|time:"H:i" }} - {{ entry.end_time|time:"H:i" }}</td>
-                        <td>
-                            <div class="fw-bold">{{ entry.unit.name }}</div>
-                            <small class="text-muted">{{ entry.unit.code|default:"" }}</small>
-                        </td>
-                        <td>
-                            <span class="badge {% if 'MIT' in entry.room.name %}bg-info text-dark{% else %}bg-light text-dark border{% endif %} px-3 py-2">
-                                {{ entry.room.name }}
-                            </span>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% elif query %}
-        <div class="alert alert-warning text-center shadow-sm">
-            <i class="bi bi-exclamation-triangle"></i> No schedule found for group "<strong>{{ query }}</strong>". Please check the spelling.
+        <div class="tab-content" id="pills-tabContent">
+            
+            <div class="tab-pane fade show active" id="lessons" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Lessons for {{ query }}</h5>
+                    <a href="{% url 'export_student_pdf' query %}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-file-earmark-pdf"></i> Download Lesson PDF
+                    </a>
+                </div>
+                
+                {% if lessons %}
+                    <div class="table-responsive bg-white rounded shadow-sm border">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Time</th>
+                                    <th>Unit</th>
+                                    <th>Venue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in lessons %}
+                                <tr>
+                                    <td class="fw-bold text-primary">{{ entry.get_day_display }}</td>
+                                    <td>{{ entry.start_time|time:"H:i" }} - {{ entry.end_time|time:"H:i" }}</td>
+                                    <td>
+                                        <strong>{{ entry.unit.name }}</strong><br>
+                                        <small class="text-muted">{{ entry.unit.code }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info text-dark">
+                                            <i class="bi bi-geo-alt-fill me-1"></i>{{ entry.room.name|default:"TBA" }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info text-center py-4">No regular lessons found for this group.</div>
+                {% endif %}
+            </div>
+
+            <div class="tab-pane fade" id="exams" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0 text-danger">Exams for {{ query }}</h5>
+                    {% if exams %}
+                    <a href="{% url 'export_student_pdf' query %}?type=exam" class="btn btn-sm btn-danger">
+                        <i class="bi bi-file-earmark-pdf-fill"></i> Download Exam PDF
+                    </a>
+                    {% endif %}
+                </div>
+
+                {% if exams %}
+                    <div class="table-responsive bg-white rounded shadow-sm border border-danger">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-danger">
+                                <tr>
+                                    <th>Date/Day</th>
+                                    <th>Time</th>
+                                    <th>Unit</th>
+                                    <th>Exam Venue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in exams %}
+                                <tr>
+                                    <td class="fw-bold text-danger">{{ entry.get_day_display }}</td>
+                                    <td>{{ entry.start_time|time:"H:i" }} - {{ entry.end_time|time:"H:i" }}</td>
+                                    <td>
+                                        <strong>{{ entry.unit.name }}</strong><br>
+                                        <small class="text-muted">Invigilator: {{ entry.invigilator.get_full_name|default:"Staff" }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-danger px-3 py-2">
+                                            <i class="bi bi-shield-check me-1"></i>{{ entry.room.name }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-light text-center py-5 border">
+                        <i class="bi bi-emoji-smile fs-2 d-block mb-2 text-muted"></i>
+                        <h5>No Exams Scheduled Yet</h5>
+                        <p class="text-muted mb-0">Check back later or contact your HOD for the official exam dates.</p>
+                    </div>
+                {% endif %}
+            </div>
         </div>
     {% endif %}
 </div>
 
-<footer class="footer mt-5 py-3 bg-light border-top">
-    <div class="container text-center">
-        <span class="text-muted">© 2026 MIT Smart Timetable System | Department of Electrical & Electronics Engineering</span>
-    </div>
-</footer>
+<style>
+    .nav-pills .nav-link { color: #666; font-weight: 500; }
+    .nav-pills .nav-link.active { background-color: #0056b3; box-shadow: 0 4px 10px rgba(0,86,179,0.2); }
+    #exams-tab.active { background-color: #dc3545; }
+    .table-responsive { overflow-hidden; }
+</style>
 {% endblock %}

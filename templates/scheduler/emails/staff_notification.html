@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; color: #333333; line-height: 1.6; }
+        .container { width: 100%; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; }
+        .header { background-color: #0d47a1; color: #ffffff; padding: 20px; text-align: center; }
+        .header h2 { margin: 0; font-size: 20px; text-transform: uppercase; }
+        .content { padding: 30px; }
+        .content p { margin-bottom: 15px; }
+        .highlight { background-color: #f8f9fa; border-left: 4px solid #0d47a1; padding: 15px; margin: 20px 0; font-weight: bold; }
+        .footer { background-color: #f1f1f1; padding: 15px; text-align: center; font-size: 12px; color: #666666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Machakos Institute of Technology</h2>
+        </div>
+        <div class="content">
+            <p>Dear <strong>{{ lecturer_name }}</strong>,</p>
+            
+            <p>I hope this email finds you well.</p>
+            
+            <p>Please find attached your official, finalized teaching schedule for the <strong>{{ school_name }}</strong> department for the current academic period.</p>
+            
+            <div class="highlight">
+                <p style="margin: 0;">Total Classes Assigned: {{ slots|length }}</p>
+                <p style="margin: 0; font-weight: normal; font-size: 14px;">(Please refer to the attached PDF for exact days, times, and venues).</p>
+            </div>
+            
+            <p>If you notice any extreme overlaps or require specialized equipment for your scheduled venues, please reach out to your Head of Department immediately so the changes can be reflected in the Smart Timetable System.</p>
+            
+            <p>Thank you for your continued dedication to our students.</p>
+            
+            <p>Best Regards,<br>
+            <strong>Deputy Director (Academics)</strong><br>
+            Machakos Institute of Technology</p>
+        </div>
+        <div class="footer">
+            This is an automated message from the MIT Smart Timetable System. Please do not reply directly to this email.
+        </div>
+    </div>
+</body>
+</html>

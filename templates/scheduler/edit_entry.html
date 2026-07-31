@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+<form method="POST">
+    {% csrf_token %}
+
+    <!-- 🔴 PLACE THE ALTERNATIVE APPROACH HERE 🔴 -->
+    <div class="text-danger fw-bold mb-3">
+        {{ form.non_field_errors }}
+    </div>
+
+    <!-- Your existing form fields will be down here -->
+    <!-- (Since you are using crispy forms, it likely looks like this:) -->
+    {{ form|crispy }}
+    
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+</form>
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-pencil-square me-2"></i>Edit Timetable Entry
+                    </h4>
+                </div>
+                
+                <div class="card-body bg-light">
+                    <!-- Leaving action empty ensures the ?dept= parameter stays in the URL during POST -->
+                    <form method="POST" action="">
+                        {% csrf_token %}
+                        
+                        <!-- 
+                          If you are using django-crispy-forms, replace {{ form.as_p }} 
+                          with {{ form|crispy }} to match your add_entry.html styling 
+                        -->
+                        {{ form.as_p }}
+                        
+                        <hr class="mt-4">
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <!-- Dynamic cancel button that routes back to the specific department workspace -->
+                            {% if dept %}
+                                <a href="{% url 'school_detail' school_name=dept %}" class="btn btn-outline-secondary">
+                                    Cancel
+                                </a>
+                            {% else %}
+                                <a href="javascript:history.back()" class="btn btn-outline-secondary">
+                                    Cancel
+                                </a>
+                            {% endif %}
+                            
+                            <button type="submit" class="btn btn-success px-4">
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+<style>
+    /* This targets Django's default form errors and makes them red */
+    ul.errorlist {
+        color: #dc3545; /* Bootstrap's standard danger red */
+        font-weight: bold;
+        list-style-type: disc;
+        margin-bottom: 15px;
+        padding-left: 20px;
+    }
+</style>

@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-4^=rb3x1bobb)yy@#^n$&bz@+d@z408&!4i^@&0ci0p5sr6oyf
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '192.168.1.110']
 
 
 # Application definition
@@ -125,6 +125,10 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / "static"] # Add this for your custom CSS/Icons
 
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
 # Crispy Forms
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
@@ -142,3 +146,5 @@ DEFAULT_FROM_EMAIL = 'MIT Timetable System <gachiej585@gmail.com>'
 LOGIN_URL = 'login' 
 LOGIN_REDIRECT_URL = 'dashboard' 
 LOGOUT_REDIRECT_URL = 'landing_page'
+
+

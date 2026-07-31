@@ -1,0 +1,9 @@
+# Virtual Environment
+venv/
+
+# Database (To prevent overwriting live data)
+db.sqlite3
+
+# Python Cache
+__pycache__/
+*.pyc

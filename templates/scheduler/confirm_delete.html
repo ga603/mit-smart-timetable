@@ -17,7 +17,7 @@
                 <form method="post">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-danger px-4">Yes, Delete</button>
-                    <a href="{% url 'landing_page' %}" class="btn btn-secondary">Cancel</a>
+                   <a href="{% url 'school_detail' school_name %}" class="btn btn-secondary">Cancel</a>
             </div>
         </div>
     </div>

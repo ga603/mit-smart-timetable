@@ -1,171 +1,213 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block content %}
 <style>
-    /* Professional Hub Styling */
     .school-card {
         transition: transform 0.2s, box-shadow 0.2s;
-        border-left: 5px solid #0044cc;
-        border-radius: 8px;
+        border-radius: 12px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid #eee;
     }
     .school-card:hover {
         transform: translateY(-5px);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.12) !important;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
     }
     .dept-icon {
-        font-size: 2.5rem;
+        font-size: 2.8rem;
         margin-bottom: 12px;
     }
-    
-    @media print {
-        .navbar, .btn, .school-hub-section {
-            display: none !important;
-        }
+    .quick-actions {
+        border-left: 5px solid #dc3545;
+        background: #fff;
+    }
+    .conflict-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 2;
+        font-size: 0.7rem;
+        padding: 5px 10px;
+        animation: pulse-red 2s infinite;
+    }
+    @keyframes pulse-red {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+    }
+    /* Utilization Styles */
+    .util-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 12px;
+        border: 1px solid #e9ecef;
     }
 </style>
 
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="text-primary fw-bold mb-0">
-            <i class="bi bi-grid-3x3-gap-fill"></i> MIT Departmental Hub
-        </h3>
-        <div class="text-muted small">Academic Period: Jan - March 2026</div>
+    <div class="quick-actions mb-4 p-4 shadow-sm rounded-4 d-flex flex-wrap justify-content-between align-items-center">
+        <div class="mb-2 mb-md-0">
+            <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-sliders me-2 text-danger"></i>Global Timetable Controls</h5>
+            <p class="text-muted small mb-0">Centralized management for institute-wide scheduling and documentation.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'export_invigilation_pdf' %}" class="btn btn-danger btn-sm rounded-pill px-4 fw-bold shadow-sm">
+                <i class="bi bi-file-earmark-pdf-fill me-1"></i> Master Invigilation
+            </a>
+
+            <a href="{% url 'export_master_timetable' %}" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold shadow-sm">
+                <i class="bi bi-printer-fill me-1"></i> Master Timetable (All Depts)
+            </a>
+
+            <a href="{% url 'conflicts_dashboard' %}" class="btn btn-dark btn-sm rounded-pill px-4 shadow-sm">
+                 <i class="bi bi-exclamation-triangle-fill me-1"></i> Conflict Monitor
+            </a>
+
+            <a href="{% static 'documents/MIT_Smart_Timetable_Manual.pdf' %}" download class="btn btn-info">
+                  <i class="bi bi-journal-arrow-down"></i> Download User Manual
+            </a>
+        
+        </div>
     </div>
 
-    <div class="school-hub-section">
-        <div class="row g-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+        <div>
+            <h3 class="text-primary fw-bold mb-0">
+                <i class="bi bi-grid-3x3-gap-fill me-2"></i>MIT Departmental Hub
+            </h3>
+            <span class="text-muted small">Select a workspace to manage schedules</span>
+        </div>
+        
+        <!-- GLOBAL PERIOD SELECTOR REPLACING THE STATIC BADGE -->
+        <form action="{% url 'set_global_period' %}" method="POST" class="d-flex align-items-center bg-white border shadow-sm px-3 py-2 rounded-pill">
+            {% csrf_token %}
+            <i class="bi bi-calendar3 me-2 text-primary"></i>
+            <label class="me-2 fw-bold text-dark small mb-0">Period:</label>
             
+            <!-- Semester Dropdown -->
+            <select name="semester" class="form-select form-select-sm me-2 border-0 bg-light" onchange="this.form.submit()" style="width: auto; cursor: pointer;">
+                <option value="JAN-APR" {% if request.session.global_semester == 'JAN-APR' %}selected{% endif %}>JAN-APR</option>
+                <option value="MAY-AUG" {% if request.session.global_semester == 'MAY-AUG' or not request.session.global_semester %}selected{% endif %}>MAY-AUG</option>
+                <option value="SEP-DEC" {% if request.session.global_semester == 'SEP-DEC' %}selected{% endif %}>SEP-DEC</option>
+            </select>
+        
+            <!-- Dynamic Year Input -->
+            {% now "Y" as current_year %}
+            <input type="number" name="year" class="form-control form-control-sm border-0 bg-light" 
+                   value="{{ request.session.global_year|default:current_year }}" 
+                   onchange="this.form.submit()" style="width: 75px; cursor: pointer;">
+        </form>
+    </div>
+
+    <div class="school-hub-section mb-5">
+        <div class="row g-4">
+            {% for dept in departments %}
             <div class="col-md-3">
-                <div class="card h-100 shadow-sm school-card" style="border-left-color: #0044cc;">
-                    <div class="card-body text-center d-flex flex-column">
-                        <i class="bi bi-gear-fill dept-icon text-primary"></i>
-                        <h6 class="fw-bold">School of Engineering</h6>
-                        <a href="{% url 'school_detail' 'Engineering' %}" class="btn btn-sm btn-primary mt-auto">Enter Workspace</a>
+                <div class="card h-100 shadow-sm school-card">
+                    {% if dept.has_conflicts %}
+                    <span class="badge rounded-pill bg-danger conflict-badge shadow-sm">
+                        <i class="bi bi-exclamation-octagon-fill me-1"></i> Conflict Detected
+                    </span>
+                    {% endif %}
+
+                    <div class="card-body text-center d-flex flex-column p-4">
+                        <div class="mt-2">
+                            {% if "Engineering" in dept.name %}
+                                <i class="bi bi-gear-fill dept-icon text-primary"></i>
+                            {% elif "Computing" in dept.name %}
+                                <i class="bi bi-laptop dept-icon text-success"></i>
+                            {% elif "Business" in dept.name %}
+                                <i class="bi bi-briefcase-fill dept-icon text-warning"></i>
+                            {% elif "Health" in dept.name or "Science" in dept.name %}
+                                <i class="bi bi-capsule-pill dept-icon text-danger"></i>
+                            {% elif "Beauty" in dept.name %}
+                                <i class="bi bi-scissors dept-icon text-info"></i>
+                            {% else %}
+                                <i class="bi bi-building-fill dept-icon text-secondary"></i>
+                            {% endif %}
+                        </div>
+
+                        <h6 class="fw-bold mb-1">{{ dept.name }}</h6>
+                        <p class="text-muted extra-small mb-4" style="font-size: 0.75rem;">HOD Management Workspace</p>
+                        
+                        <div class="mt-auto">
+                            <a href="{% url 'school_detail' dept.name|urlencode %}" class="btn btn-sm btn-outline-primary w-100 rounded-pill stretched-link fw-bold">
+                                Enter Workspace
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
-
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm school-card" style="border-left-color: #198754;">
-                    <div class="card-body text-center d-flex flex-column">
-                        <i class="bi bi-laptop dept-icon text-success"></i>
-                        <h6 class="fw-bold">Computing & IT</h6>
-                        <a href="{% url 'school_detail' 'Computing' %}" class="btn btn-sm btn-success mt-auto">Enter Workspace</a>
-                    </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="p-5 bg-light rounded-4 border border-dashed">
+                    <i class="bi bi-inbox fs-1 text-muted"></i>
+                    <p class="text-muted mt-3">No departments found in the system database.</p>
                 </div>
             </div>
+            {% endfor %}
+        </div>
+    </div>
 
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm school-card" style="border-left-color: #ffc107;">
-                    <div class="card-body text-center d-flex flex-column">
-                        <i class="bi bi-briefcase-fill dept-icon text-warning"></i>
-                        <h6 class="fw-bold">Business Education</h6>
-                        <a href="{% url 'school_detail' 'Business' %}" class="btn btn-sm btn-warning mt-auto text-dark">Enter Workspace</a>
+    <div class="card shadow-sm border-0 rounded-4 mt-5 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-bar-chart-line-fill me-2 text-primary"></i>Room Utilization Status
+                </h5>
+                <span class="badge bg-light text-dark border fw-normal px-3 py-2 rounded-pill">
+                    Weekly Capacity: 50 Hours (8am - 6pm)
+                </span>
+            </div>
+            
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                {% for room in room_data %}
+                <div class="col">
+                    <div class="util-card h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold text-dark">
+                                {{ room.name }}
+                                {% if room.is_lab %}
+                                <span class="badge bg-info text-dark ms-1" style="font-size: 0.6rem;">LAB</span>
+                                {% endif %}
+                            </span>
+                            <span class="badge bg-{{ room.color }}-subtle text-{{ room.color }} border border-{{ room.color }} rounded-pill">
+                                {{ room.utilization }}%
+                            </span>
+                        </div>
+                        
+                        <div class="progress mb-2" style="height: 8px; border-radius: 4px; background-color: #dee2e6;">
+                               <div class="progress-bar bg-{{ room.color }}" 
+                                   role="progressbar" 
+                                   style="width: {{ room.utilization|default:0 }}%;" 
+                                   aria-valuenow="{{ room.utilization|default:0 }}" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted" style="font-size: 0.7rem;">Occupied: {{ room.busy_hours }} hrs</small>
+                            <small class="text-muted" style="font-size: 0.7rem;">Free: {{ 50|add:room.busy_hours|floatformat:1 }} hrs</small>
+                        </div>
                     </div>
                 </div>
+                {% endfor %}
             </div>
 
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm school-card" style="border-left-color: #6f42c1;">
-                    <div class="card-body text-center d-flex flex-column">
-                        <i class="bi bi-people-fill dept-icon" style="color: #6f42c1;"></i>
-                        <h6 class="fw-bold">Social Work & Health Dev</h6>
-                        <a href="{% url 'school_detail' 'Social' %}" class="btn btn-sm mt-auto text-white" style="background-color: #6f42c1;">Enter Workspace</a>
-                    </div>
-                </div>
+            <div class="mt-4 pt-3 border-top d-flex gap-4">
+                <small class="text-muted"><span class="badge bg-success p-1 me-1"> </span> 0-60%: Under-used</small>
+                <small class="text-muted"><span class="badge bg-warning p-1 me-1"> </span> 61-90%: Ideal Use</small>
+                <small class="text-muted"><span class="badge bg-danger p-1 me-1"> </span> 91%+: Over-loaded</small>
             </div>
-
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm school-card" style="border-left-color: #fd7e14;">
-                    <div class="card-body text-center d-flex flex-column">
-                        <i class="bi bi-cup-hot-fill dept-icon" style="color: #fd7e14;"></i>
-                        <h6 class="fw-bold">Hospitality & Tourism</h6>
-                        <a href="{% url 'school_detail' 'Hospitality' %}" class="btn btn-sm mt-auto text-white" style="background-color: #fd7e14;">Enter Workspace</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm school-card" style="border-left-color: #dc3545;">
-                    <div class="card-body text-center d-flex flex-column">
-                        <i class="bi bi-capsule-pill dept-icon text-danger"></i>
-                        <h6 class="fw-bold">Applied & Health Sciences</h6>
-                        <a href="{% url 'school_detail' 'Health' %}" class="btn btn-sm btn-danger mt-auto">Enter Workspace</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm school-card" style="border-left-color: #20c997;">
-                    <div class="card-body text-center d-flex flex-column">
-                        <i class="bi bi-calculator-fill dept-icon" style="color: #20c997;"></i>
-                        <h6 class="fw-bold">Accounts & Finance</h6>
-                        <a href="{% url 'school_detail' 'Accounts' %}" class="btn btn-sm mt-auto text-white" style="background-color: #20c997;">Enter Workspace</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm school-card" style="border-left-color: #0dcaf0;">
-                    <div class="card-body text-center d-flex flex-column">
-                        <i class="bi bi-info-circle-fill dept-icon text-info"></i>
-                        <h6 class="fw-bold">Information Science</h6>
-                        <a href="{% url 'school_detail' 'Information' %}" class="btn btn-sm btn-info mt-auto text-white">Enter Workspace</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm school-card" style="border-left-color: #e83e8c;">
-                    <div class="card-body text-center d-flex flex-column">
-                        <i class="bi bi-heart-pulse-fill dept-icon" style="color: #e83e8c;"></i>
-                        <h6 class="fw-bold">Counselling & Psychology</h6>
-                        <a href="{% url 'school_detail' 'Counselling' %}" class="btn btn-sm mt-auto text-white" style="background-color: #e83e8c;">Enter Workspace</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm school-card" style="border-left-color: #6610f2;">
-                    <div class="card-body text-center d-flex flex-column">
-                        <i class="bi bi-building-fill dept-icon" style="color: #6610f2;"></i>
-                        <h6 class="fw-bold">Architecture & Building</h6>
-                        <a href="{% url 'school_detail' 'Architecture' %}" class="btn btn-sm mt-auto text-white" style="background-color: #6610f2;">Enter Workspace</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm school-card" style="border-left-color: #f06292;">
-                    <div class="card-body text-center d-flex flex-column">
-                        <i class="bi bi-scissors dept-icon" style="color: #f06292;"></i>
-                        <h6 class="fw-bold">Hairdressing & Beauty</h6>
-                        <a href="{% url 'school_detail' 'Beauty' %}" class="btn btn-sm mt-auto text-white" style="background-color: #f06292;">Enter Workspace</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm school-card" style="border-left-color: #795548;">
-                    <div class="card-body text-center d-flex flex-column">
-                        <i class="bi bi-palette-fill dept-icon" style="color: #795548;"></i>
-                        <h6 class="fw-bold">Fashion & Design</h6>
-                        <a href="{% url 'school_detail' 'Fashion' %}" class="btn btn-sm mt-auto text-white" style="background-color: #795548;">Enter Workspace</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="card h-100 shadow-sm school-card" style="border-left-color: #343a40;">
-                    <div class="card-body text-center d-flex flex-column">
-                        <i class="bi bi-camera-reels-fill dept-icon text-dark"></i>
-                        <h6 class="fw-bold">Media & Journalism</h6>
-                        <a href="{% url 'school_detail' 'Media' %}" class="btn btn-sm btn-dark mt-auto">Enter Workspace</a>
-                    </div>
-                </div>
-            </div>
-
         </div>
     </div>
 </div>
+
+<footer class="footer mt-5 py-4 bg-white border-top">
+    <div class="container text-center">
+        <span class="text-muted small">© 2026 Machakos Institute of Technology | Smart Timetable System v2.0</span>
+    </div>
+</footer>
 {% endblock %}

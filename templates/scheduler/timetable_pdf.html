@@ -1,133 +1,207 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <title>{{ display_title }}</title>
     <style>
-        /* PDF Engine Configuration */
+        /* Add these classes to your <style> block */
+        .col-day { width: 12%; }
+        .col-time { width: 16%; }
+        .col-group { width: 20%; white-space: nowrap; }
+        .col-unit { width: 28%; }
+        .col-trainer { width: 12%; white-space: nowrap; }
+        .col-venue { width: 12%; }
+
         @page {
-            size: legal landscape;
-            margin: 0.5cm; /* Tight margins to maximize space */
+            size: A4 landscape;
+            margin: 1.5cm;
+        }
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            color: #333;
+            font-size: 11pt;
+            margin-bottom: 2.5cm;
+        }
+        /* Centered Header Styles */
+        .header-container {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .inst-title {
+            color: #0d47a1;
+            font-size: 22pt;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+        .doc-title {
+            font-size: 16pt;
+            font-weight: bold;
+            color: #444;
+            margin-bottom: 8px;
+        }
+        .meta-info {
+            font-size: 10pt;
+            color: #666;
+            margin-bottom: 20px;
         }
         
-        body {
-            font-family: 'Helvetica', 'Arial', sans-serif;
-            color: #333;
-            line-height: 1.1;
-            margin: 0;
-            padding: 0;
-        }
-
-        /* Unified Table Styling */
+        /* Centered Table Styles */
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 0;
+            margin: 0 auto;
+            table-layout: fixed; /* Forces PDF to respect percentage widths */
+            word-wrap: break-word; /* Prevents text from overflowing cells */
         }
-        
-        /* Header Integration */
-        .header-cell {
-            text-align: center;
-            border: none !important;
-            padding-bottom: 15px;
-            background-color: white;
-        }
-        .header-cell h1 { color: #0044cc; font-size: 22pt; margin: 0; }
-        .header-cell h2 { font-size: 16pt; margin: 5px 0; color: #444; }
-        .header-cell p { font-size: 9pt; margin: 0; color: #666; }
-
-        /* Table Data Styling */
         th {
-            background-color: #0044cc;
-            color: white;
+            background-color: #0d47a1;
+            color: #ffffff;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
             border: 1px solid #000;
-            padding: 6px;
-            font-size: 10pt;
+            font-size: 11pt;
         }
         td {
+            padding: 8px 10px;
             border: 1px solid #000;
-            padding: 5px;
             text-align: center;
-            font-size: 9.5pt;
-        }
-        
-        .day-header {
-            background-color: #f2f2f2;
-            font-weight: bold;
-            text-align: left;
-            padding-left: 10px;
+            vertical-align: middle;
             font-size: 10pt;
         }
+        /* Alternating row colors for readability */
+        tr:nth-child(even) td {
+            background-color: #f8f9fa;
+        }
         
-        .unit-name { font-weight: bold; text-align: left; padding-left: 8px; }
-        .venue-cell { background-color: #e3f2fd; font-weight: bold; }
-
-        /* Footer & Signature */
-        .signature-section { margin-top: 25px; width: 100%; }
-        .sig-line { border-top: 1.5px solid #000; width: 250px; text-align: center; padding-top: 5px; }
-        .stamp-circle {
-            width: 70px; height: 70px; border: 2px dashed #bbb; border-radius: 50%;
-            text-align: center; padding-top: 15px; font-size: 8pt; color: #bbb;
+        /* Specific column alignments if needed */
+        .col-unit {
+            text-align: left; 
+            font-weight: bold;
+        }
+        .exam-badge {
+            color: red;
+            font-weight: bold;
+            font-size: 9pt;
+        }
+        
+        /* Footer & Signatures */
+        .signature-section {
+            margin-top: 50px;
+            width: 100%;
+            /* Remove table-layout fixed for the signature block so it spaces naturally */
+            table-layout: auto; 
+        }
+        .sig-box {
+            width: 40%;
+            text-align: center;
+            font-size: 10pt;
+            font-weight: bold;
+        }
+        .sig-line {
+            border-bottom: 1px solid #000;
+            margin-bottom: 5px;
+        }
+        .stamp-box {
+            border: 1px solid #ccc;
+            height: 60px;
+            margin-top: 10px;
+            color: #ccc;
+            line-height: 60px;
+        }
+        #footerContent {
+            text-align: right;
+            font-size: 8pt;
+            color: #888;
         }
     </style>
 </head>
 <body>
-    <table>
-        <thead>
-            <tr>
-                <th colspan="5" class="header-cell">
-                    <h1>MACHAKOS INSTITUTE OF TECHNOLOGY</h1>
-                    <h2>Department of {{ school_name|default:"Engineering" }}</h2>
-                    <p>Official Academic Timetable: January - March 2026</p>
-                    <div style="border-bottom: 2px solid #0044cc; margin-top: 10px;"></div>
-                </th>
-            </tr>
-            <tr>
-                <th style="width: 15%;">Time</th>
-                <th style="width: 10%;">Group</th>
-                <th style="width: 45%;">Unit</th>
-                <th style="width: 15%;">Lecturer</th>
-                <th style="width: 15%;">Venue</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% regroup schedules by get_day_display as day_list %}
-            {% for day in day_list %}
+
+    <div class="header-container">
+        <div class="inst-title">Machakos Institute of Technology</div>
+        <div class="doc-title">{{ display_title }}</div>
+        <div class="meta-info">
+            Generated on: {{ current_date|date:"d/m/Y" }}
+            {% if department_name %} | Ref: {{ department_name }}{% endif %}
+        </div>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; word-wrap: break-word;">
+    
+    <colgroup>
+        <col width="12%"> <col width="16%"> <col width="20%"> <col width="28%"> <col width="12%"> <col width="12%"> </colgroup>
+
+    <thead>
+        <tr>
+            <th class="col-day">Day</th>
+            <th class="col-time">Time</th>
+            <th class="col-group">Group</th> 
+            <th class="col-unit">Unit Details</th>
+            <th class="col-trainer">Trainer</th>
+            <th class="col-venue">Venue</th>
+        </tr>
+    </thead>
+        
+        {% regroup schedules by get_day_display as day_list %}
+
+      <tbody>
+            {% if day_list %}
+                {% for day_group in day_list %}
+                    {% for item in day_group.list %}
+                        <tr>
+                            <!-- Removed rowspan. Every row now gets its own <td> for the day column -->
+                            <td class="col-day" style="vertical-align: top; text-align: center; font-weight: bold;">
+                                {% if forloop.first %}
+                                    {{ day_group.grouper|title }}
+                                {% else %}
+                                    &nbsp;
+                                {% endif %}
+                            </td>
+                            
+                            <td class="col-time">{{ item.start_time|time:"H:i" }} - {{ item.end_time|time:"H:i" }}&nbsp;</td>
+                            <td class="col-group">{{ item.class_group.name|default:"-" }}&nbsp;</td>
+                            <td class="col-unit">
+                                <strong>{{ item.unit.name|default:"-" }}</strong><br/>
+                                <span style="font-size: 0.85em; color: #555;">{{ item.unit.code|default:"-" }}</span>&nbsp;
+                            </td>
+                            <td class="col-trainer">{{ item.lecturer.first_name|default:"-" }}&nbsp;</td>
+                            <td class="col-venue">{{ item.room.name|default:"Pending" }}&nbsp;</td>
+                        </tr>
+                    {% endfor %}
+                 {% endfor %}
+            {% else %}
                 <tr>
-                    <td colspan="5" class="day-header">{{ day.grouper }}</td>
-                </tr>
-                {% for entry in day.list %}
-                <tr>
-                    <td style="font-weight: bold;">{{ entry.start_time|time:"H:i" }} - {{ entry.end_time|time:"H:i" }}</td>
-                    <td>{{ entry.class_group }}</td>
-                    <td class="unit-name">
-                        {{ entry.unit.name }}<br>
-                        <small style="font-weight: normal; color: #666;">Code: {{ entry.unit.code }}</small>
+                    <td colspan="6" style="text-align: center; padding: 20px;">
+                        No scheduled classes found.
                     </td>
-                    <td>{{ entry.lecturer.username }}</td>
-                    <td class="venue-cell">{{ entry.room.name }}</td>
                 </tr>
-                {% endfor %}
-            {% endfor %}
+            {% endif %}
         </tbody>
+
     </table>
 
-    <div class="signature-section">
-        <table style="border: none;">
-            <tr>
-                <td style="border: none; text-align: left; width: 40%;">
-                    <div class="sig-line"><strong>Approved By: HOD</strong></div>
-                    <div class="stamp-circle" style="margin-top: 10px;">STAMP</div>
-                </td>
-                <td style="border: none; text-align: center; width: 20%;">
-                    {% if qr_code %}
-                    <img src="data:image/png;base64,{{ qr_code }}" width="65">
-                    <div style="font-size: 7pt;">Scan to Verify</div>
-                    {% endif %}
-                </td>
-                <td style="border: none; text-align: right; width: 40%;">
-                    <div class="sig-line" style="float: right;"><strong>Date of Approval</strong></div>
-                </td>
-            </tr>
-        </table>
+    {% if not student_mode and not staff_mode %}
+    <table class="signature-section">
+        <tr>
+            <td class="sig-box" style="border: none; text-align: left;">
+                <div class="sig-line"></div>
+                HOD Signature
+                <div class="stamp-box" style="text-align: center;">OFFICIAL STAMP</div>
+            </td>
+            <td style="border: none; width: 20%;"></td>
+            <td class="sig-box" style="border: none; text-align: right; vertical-align: top;">
+                <div class="sig-line"></div>
+                Deputy Director (Academics)
+            </td>
+        </tr>
+    </table>
+    {% endif %}
+
+    <div id="footerContent">
+        System Printed: {{ current_date|date:"Y-m-d H:i" }} | Page <pdf:pagenumber> of <pdf:pagecount>
     </div>
+
 </body>
 </html>

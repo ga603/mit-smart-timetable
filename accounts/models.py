@@ -26,3 +26,10 @@ def create_user_profile(sender, instance, created, **kwargs):
 @receiver(post_save, sender=User)
 def save_user_profile(sender, instance, **kwargs):
     instance.profile.save()
+
+class Lecturer(models.Model):
+    name = models.CharField(max_length=100)
+    email = models.EmailField()
+    # Add other fields you need for lecturers here
+    def __str__(self):
+        return self.name
