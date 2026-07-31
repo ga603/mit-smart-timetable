@@ -3,6 +3,17 @@
 
 <form method="POST">
     {% csrf_token %}
+    <!-- 🔴 COLLISION ALERTS WILL APPEAR HERE 🔴 -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger shadow-sm mb-4">
+                            <strong><i class="bi bi-exclamation-triangle-fill me-2"></i>Scheduling Conflict Detected:</strong>
+                            <ul class="mb-0 mt-2">
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
 
     <!-- 🔴 PLACE THE ALTERNATIVE APPROACH HERE 🔴 -->
     <div class="text-danger fw-bold mb-3">
